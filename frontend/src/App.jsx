@@ -8,6 +8,7 @@ import NCRList from './pages/NCRList'
 import NCRForm from './pages/NCRForm'
 import CAPAList from './pages/CAPAList'
 import CAPAForm from './pages/CAPAForm'
+import CAPABoard from './pages/CAPABoard'
 import QualityReport from './pages/QualityReport'
 
 function App() {
@@ -22,6 +23,7 @@ function App() {
           <Route path="ncr/new" element={<NCRForm />} />
           <Route path="capa" element={<CAPAList />} />
           <Route path="capa/new" element={<CAPAForm />} />
+          <Route path="capa/board" element={<CAPABoard />} />
           <Route path="reports" element={<QualityReport />} />
         </Route>
       </Routes>

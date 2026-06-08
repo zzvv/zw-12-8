@@ -1,11 +1,12 @@
-import { Link, useLocation } from 'react-router-dom'
-import { LayoutDashboard, ClipboardCheck, AlertTriangle, Wrench, BarChart3 } from 'lucide-react'
+import { Link, useLocation, Outlet } from 'react-router-dom'
+import { LayoutDashboard, ClipboardCheck, AlertTriangle, Wrench, BarChart3, Kanban } from 'lucide-react'
 
 const navItems = [
   { path: '/', label: '仪表盘', icon: LayoutDashboard },
   { path: '/inspections', label: '检验管理', icon: ClipboardCheck },
   { path: '/ncr', label: '不合格品 NCR', icon: AlertTriangle },
   { path: '/capa', label: '纠正预防 CAPA', icon: Wrench },
+  { path: '/capa/board', label: '行动看板', icon: Kanban },
   { path: '/reports', label: '质量报表', icon: BarChart3 },
 ]
 
@@ -21,7 +22,9 @@ export default function Layout() {
         </div>
         <nav className="flex-1 p-4 space-y-1">
           {navItems.map(item => {
-            const active = location.pathname === item.path
+            const active = location.pathname === item.path || (item.path !== '/' && location.pathname.startsWith(item.path) && item.path !== '/capa' && item.path !== '/capa/board') ||
+              (item.path === '/capa' && (location.pathname === '/capa' || location.pathname === '/capa/new')) ||
+              (item.path === '/capa/board' && location.pathname === '/capa/board')
             return (
               <Link
                 key={item.path}
@@ -46,5 +49,3 @@ export default function Layout() {
     </div>
   )
 }
-
-import { Outlet } from 'react-router-dom'

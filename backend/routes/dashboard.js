@@ -78,4 +78,73 @@ router.get('/spc', async (req, res) => {
   }
 });
 
+router.get('/action-board', async (req, res) => {
+  try {
+    const { responsible } = req.query;
+    const now = new Date();
+    const sevenDaysLater = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+
+    const capas = await CAPA.find({}).populate('ncrId', 'ncrNo').select('capaNo problemStatement actions status');
+
+    const allActions = [];
+    capas.forEach(capa => {
+      capa.actions.forEach(action => {
+        if (responsible && action.responsible !== responsible) return;
+        allActions.push({
+          _id: action._id,
+          capaId: capa._id,
+          capaNo: capa.capaNo,
+          capaStatus: capa.status,
+          problemStatement: capa.problemStatement,
+          description: action.description,
+          responsible: action.responsible,
+          targetDate: action.targetDate,
+          completedDate: action.completedDate,
+          status: action.status,
+          evidence: action.evidence
+        });
+      });
+    });
+
+    const overdue = [];
+    const dueSoon = [];
+    const completed = [];
+
+    allActions.forEach(action => {
+      if (action.status === '已完成' || action.completedDate) {
+        completed.push(action);
+      } else if (action.targetDate < now) {
+        overdue.push(action);
+      } else if (action.targetDate <= sevenDaysLater) {
+        dueSoon.push(action);
+      }
+    });
+
+    const sortByDate = (a, b) => new Date(a.targetDate) - new Date(b.targetDate);
+    overdue.sort(sortByDate);
+    dueSoon.sort(sortByDate);
+    completed.sort((a, b) => new Date(b.completedDate || b.targetDate) - new Date(a.completedDate || a.targetDate));
+
+    const responsibles = [...new Set(allActions.map(a => a.responsible))].filter(Boolean).sort();
+
+    res.json({
+      success: true,
+      data: {
+        overdue,
+        dueSoon,
+        completed,
+        responsibles,
+        counts: {
+          overdue: overdue.length,
+          dueSoon: dueSoon.length,
+          completed: completed.length,
+          total: allActions.length
+        }
+      }
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
 module.exports = router;
