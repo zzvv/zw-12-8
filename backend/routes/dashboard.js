@@ -108,6 +108,7 @@ router.get('/action-board', async (req, res) => {
 
     const overdue = [];
     const dueSoon = [];
+    const inProgress = [];
     const completed = [];
 
     allActions.forEach(action => {
@@ -117,12 +118,15 @@ router.get('/action-board', async (req, res) => {
         overdue.push(action);
       } else if (action.targetDate <= sevenDaysLater) {
         dueSoon.push(action);
+      } else {
+        inProgress.push(action);
       }
     });
 
     const sortByDate = (a, b) => new Date(a.targetDate) - new Date(b.targetDate);
     overdue.sort(sortByDate);
     dueSoon.sort(sortByDate);
+    inProgress.sort(sortByDate);
     completed.sort((a, b) => new Date(b.completedDate || b.targetDate) - new Date(a.completedDate || a.targetDate));
 
     const responsibles = [...new Set(allActions.map(a => a.responsible))].filter(Boolean).sort();
@@ -132,11 +136,13 @@ router.get('/action-board', async (req, res) => {
       data: {
         overdue,
         dueSoon,
+        inProgress,
         completed,
         responsibles,
         counts: {
           overdue: overdue.length,
           dueSoon: dueSoon.length,
+          inProgress: inProgress.length,
           completed: completed.length,
           total: allActions.length
         }

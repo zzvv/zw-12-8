@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AlertCircle, Clock, CheckCircle2, Filter, User, Calendar, RefreshCw } from 'lucide-react'
+import { AlertCircle, Clock, CheckCircle2, Filter, User, Calendar, RefreshCw, PlayCircle } from 'lucide-react'
 import axios from 'axios'
 import moment from 'moment'
 
@@ -61,11 +61,13 @@ const Column = ({ title, icon: Icon, color, count, actions }) => {
   const headerColors = {
     red: 'border-red-500 bg-red-50 text-red-700',
     amber: 'border-amber-500 bg-amber-50 text-amber-700',
+    blue: 'border-blue-500 bg-blue-50 text-blue-700',
     green: 'border-green-500 bg-green-50 text-green-700'
   }
   const iconColors = {
     red: 'text-red-600',
     amber: 'text-amber-600',
+    blue: 'text-blue-600',
     green: 'text-green-600'
   }
 
@@ -88,7 +90,7 @@ const Column = ({ title, icon: Icon, color, count, actions }) => {
 }
 
 export default function CAPABoard() {
-  const [boardData, setBoardData] = useState({ overdue: [], dueSoon: [], completed: [], responsibles: [], counts: {} })
+  const [boardData, setBoardData] = useState({ overdue: [], dueSoon: [], inProgress: [], completed: [], responsibles: [], counts: {} })
   const [loading, setLoading] = useState(false)
   const [responsible, setResponsible] = useState('')
 
@@ -97,7 +99,7 @@ export default function CAPABoard() {
     try {
       const params = resp ? `?responsible=${encodeURIComponent(resp)}` : ''
       const res = await axios.get(`/api/dashboard/action-board${params}`)
-      setBoardData(res.data.data || { overdue: [], dueSoon: [], completed: [], responsibles: [], counts: {} })
+      setBoardData(res.data.data || { overdue: [], dueSoon: [], inProgress: [], completed: [], responsibles: [], counts: {} })
     } catch (err) {
       console.error(err)
     } finally {
@@ -150,6 +152,10 @@ export default function CAPABoard() {
             <span className="text-gray-600">即将到期: <span className="font-semibold text-amber-600">{boardData.counts?.dueSoon || 0}</span></span>
           </div>
           <div className="flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-full bg-blue-500" />
+            <span className="text-gray-600">进行中: <span className="font-semibold text-blue-600">{boardData.counts?.inProgress || 0}</span></span>
+          </div>
+          <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-green-500" />
             <span className="text-gray-600">已完成: <span className="font-semibold text-green-600">{boardData.counts?.completed || 0}</span></span>
           </div>
@@ -159,7 +165,7 @@ export default function CAPABoard() {
       {loading ? (
         <div className="text-center py-12 text-gray-400">加载中...</div>
       ) : (
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-4 gap-4">
           <Column
             title="已逾期"
             icon={AlertCircle}
@@ -173,6 +179,13 @@ export default function CAPABoard() {
             color="amber"
             count={boardData.counts?.dueSoon || 0}
             actions={boardData.dueSoon}
+          />
+          <Column
+            title="进行中"
+            icon={PlayCircle}
+            color="blue"
+            count={boardData.counts?.inProgress || 0}
+            actions={boardData.inProgress}
           />
           <Column
             title="已完成"
